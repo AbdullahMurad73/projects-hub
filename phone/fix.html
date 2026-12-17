@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حل مشكلة مشاركة الشاشة</title>
+<meta name="description" content="أزرار تفتح إعدادات أندرويد مباشرة لحل رسالة تطبيقات البنوك: لا يمكنك استخدام التطبيق أثناء مشاركة الشاشة.">
+<meta name="theme-color" content="#0b0f0d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f0d);--ink:light-dark(#0b0f0d,#f2f5f3);--mut:light-dark(#5b6560,#9aa6a0);--line:light-dark(#e6ebe8,#1f2723);--card:light-dark(#f6f8f7,#121815);--mint:#b8f5d0;--mintink:#0b3d22;--warn:light-dark(#8a4b00,#ffcf8a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:var(--mint);color:var(--mintink);padding:calc(20px + env(safe-area-inset-top)) 18px 20px}
+.hero .in,main{max-width:760px;margin:auto}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,7vw,40px);line-height:1.12}
+.hero p{margin:0;font-size:15px}
+.bar{height:8px;background:#ffffff99;border-radius:8px;margin-top:12px;overflow:hidden}.bar>div{height:100%;background:#0b3d22;width:0;transition:width .3s}
+main{padding:16px}
+.step{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px;background:var(--card)}
+.step.done{opacity:.6}
+.step h2{margin:0 0 4px;font-size:18px;display:flex;gap:10px;align-items:flex-start}
+.n{flex:0 0 30px;height:30px;border-radius:50%;background:#0b0f0d;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.step p,.step li{font-size:15px}
+.step ul{margin:6px 0;padding-inline-start:20px}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:10px 0 6px;border-radius:14px;background:#0f7a3d;color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+.go.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:15px;min-height:46px}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:6px;cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:#0f7a3d}
+.tip{font-size:13.5px;color:var(--mut)}
+.warn{border-color:#f59e0b;background:light-dark(#fff7e6,#1f1708)}
+.warn h2{color:var(--warn)}
+.ios{display:none}
+body.is-ios .ios{display:block}body.is-ios .android{display:none}
+.osbar{display:flex;gap:6px;margin:12px 0 4px}
+.osbar button{font:inherit;border:1px solid #0b3d2233;background:#ffffff99;color:#0b3d22;border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+.osbar button[aria-pressed=true]{background:#0b3d22;color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #0f7a3d;outline-offset:2px}
+footer{max-width:760px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <h1>حل رسالة «لا يمكنك استخدام التطبيق أثناء مشاركة الشاشة»</h1>
+  <p>اضغط الزر الأخضر في كل خطوة — يفتح لك صفحة الإعدادات مباشرة. بعد كل خطوة <b>جرّب تطبيق البنك</b>، وعلّم ✓ لما تخلص.</p>
+  <div class="osbar"><button id="os-a" aria-pressed="true">أندرويد / سامسونج</button><button id="os-i" aria-pressed="false">آيفون</button></div>
+  <div class="bar"><div id="prog"></div></div>
+</div></header>
+
+<main>
+<div class="android">
+
+<section class="step" data-s="1">
+  <h2><span class="n">1</span>إمكانية الوصول — الأرجح</h2>
+  <p>الزر العائم (أيقونة الشخص على طرف الشاشة) يعني إن خدمة «إمكانية وصول» شغالة، والبنوك تعتبرها مشاركة شاشة.</p>
+  <a class="go" href="intent:#Intent;action=android.settings.ACCESSIBILITY_SETTINGS;end">♿ افتح إمكانية الوصول</a>
+  <ul><li>ادخل <b>التطبيقات المثبتة</b> (أو الخدمات المثبتة) ← <b>أوقف كل شيء مفعّل</b>.</li><li>وأوقف <b>زر إمكانية الوصول</b> و<b>قائمة المساعدة</b> إن كانت مفعّلة.</li><li>المشهورين بالمشكلة: AnyDesk، TeamViewer، AirDroid، النقر التلقائي، الترجمة على الشاشة، قفل التطبيقات، مسجّل المكالمات، منظفات البطارية.</li></ul>
+  <label class="chk"><input type="checkbox"> سويتها وجربت البنك</label>
+</section>
+
+<section class="step" data-s="2">
+  <h2><span class="n">2</span>الإشعارات — وش الأيقونة اللي فوق؟</h2>
+  <p>اسحب شريط الإشعارات من فوق: لو فيه <b>Smart View</b> أو <b>Link to Windows</b> أو <b>تسجيل الشاشة</b> أو <b>DeX</b> أو «يتم بث الشاشة» ← اضغطه وأوقفه.</p>
+  <a class="go" href="intent:#Intent;action=android.settings.CAST_SETTINGS;end">📺 افتح إعدادات البث (Cast)</a>
+  <label class="chk"><input type="checkbox"> سويتها وجربت البنك</label>
+</section>
+
+<section class="step" data-s="3">
+  <h2><span class="n">3</span>التطبيقات اللي تظهر فوق الشاشة</h2>
+  <p>فقاعات المحادثات، مخففات الإضاءة، الأزرار العائمة، Edge panels — أوقفها مؤقتاً.</p>
+  <a class="go" href="intent:#Intent;action=android.settings.action.MANAGE_OVERLAY_PERMISSION;end">🪟 افتح «الظهور فوق التطبيقات»</a>
+  <label class="chk"><input type="checkbox"> سويتها وجربت البنك</label>
+</section>
+
+<section class="step" data-s="4">
+  <h2><span class="n">4</span>خيارات المطوّر</h2>
+  <p>لو مفعّلة: أوقفها من الزر اللي فوق — خصوصاً <b>تصحيح USB</b> و<b>التصحيح اللاسلكي</b>.</p>
+  <a class="go" href="intent:#Intent;action=android.settings.APPLICATION_DEVELOPMENT_SETTINGS;end">🛠️ افتح خيارات المطوّر</a>
+  <p class="tip">لو ما فتحت = خيارات المطوّر مو مفعّلة أصلاً، وهذا ممتاز — تخطّ الخطوة.</p>
+  <label class="chk"><input type="checkbox"> سويتها وجربت البنك</label>
+</section>
+
+<section class="step" data-s="5">
+  <h2><span class="n">5</span>الإشعارات والتحكم بالجهاز</h2>
+  <p>تطبيقات تقدر تقرأ إشعاراتك (فيها رموز البنك!) — شيل أي تطبيق ما تعرفه.</p>
+  <a class="go" href="intent:#Intent;action=android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS;end">🔔 من يقرأ إشعاراتي؟</a>
+  <a class="go alt" href="intent:#Intent;action=android.settings.SECURITY_SETTINGS;end">🔐 الأمان ← تطبيقات مسؤول الجهاز</a>
+  <label class="chk"><input type="checkbox"> راجعتها</label>
+</section>
+
+<section class="step" data-s="6">
+  <h2><span class="n">6</span>الوضع الآمن — يكشف المتسبب أكيد</h2>
+  <ol style="margin:6px 0;padding-inline-start:20px"><li>اضغط زر التشغيل مطوّلاً (أو اسحب الإشعارات ← ⏻).</li><li>اضغط مطوّلاً على <b>إيقاف التشغيل</b> ← <b>الوضع الآمن</b>.</li><li>افتح البنك: <b>اشتغل؟</b> المتسبب تطبيق مثبّت — أعد التشغيل وفعّل اللي أوقفته واحد واحد. <b>ما اشتغل؟</b> السبب من الإعدادات (الخطوة 1 أو 4).</li></ol>
+  <label class="chk"><input type="checkbox"> جربتها</label>
+</section>
+
+<section class="step" data-s="7">
+  <h2><span class="n">7</span>قائمة كل التطبيقات + فحص الأمان</h2>
+  <a class="go alt" href="intent:#Intent;action=android.settings.MANAGE_APPLICATIONS_SETTINGS;end">📱 كل التطبيقات المثبتة</a>
+  <p class="tip">Play Protect: افتح متجر Play ← صورتك ← Play Protect ← فحص.</p>
+  <label class="chk"><input type="checkbox"> فحصت</label>
+</section>
+</div>
+
+<div class="ios">
+<section class="step" data-s="i1">
+  <h2><span class="n">1</span>أوقف التسجيل والبث</h2>
+  <p>افتح <b>مركز التحكم</b> (اسحب من الزاوية العليا اليمنى): لو «انعكاس الشاشة» أو «تسجيل الشاشة» مفعّل ← أوقفه. لو فيه <b>مؤشر أحمر</b> فوق ← اضغطه ← إيقاف.</p>
+  <label class="chk"><input type="checkbox"> سويتها</label>
+</section>
+<section class="step" data-s="i2">
+  <h2><span class="n">2</span>تطبيقات المشاركة</h2>
+  <p>اقفل مكالمات FaceTime/Zoom/Meet/Discord اللي فيها مشاركة شاشة، وتطبيقات التحكم عن بعد (TeamViewer، AnyDesk).</p>
+  <a class="go" href="App-prefs:">⚙️ افتح الإعدادات</a>
+  <p class="tip">لو ما فتح الزر: افتح تطبيق الإعدادات يدوياً.</p>
+  <label class="chk"><input type="checkbox"> سويتها</label>
+</section>
+<section class="step" data-s="i3">
+  <h2><span class="n">3</span>إمكانية الوصول</h2>
+  <p>الإعدادات ← إمكانية الوصول ← أوقف <b>AssistiveTouch</b> و<b>التحكم بالتبديل</b> و<b>التحكم الصوتي</b> مؤقتاً وجرّب.</p>
+  <label class="chk"><input type="checkbox"> سويتها</label>
+</section>
+</div>
+
+<section class="step warn">
+  <h2>⚠️ لو لقيت تطبيق ما تعرفه أو ما ثبّته أنت</h2>
+  <ul><li><b>لا تحوّل أي مبلغ</b>.</li><li>احذف التطبيق (لو رفض: الخطوة 5 ← مسؤول الجهاز ← ألغِ تفعيله ثم احذفه).</li><li>غيّر كلمة مرور البنك والبريد من <b>جهاز ثاني</b>، واتصل بالبنك.</li></ul>
+</section>
+
+<section class="step">
+  <h2>💡 الأزرار ما فتحت؟</h2>
+  <p>الأزرار الخضراء تشتغل في <b>Chrome</b> و<b>Samsung Internet</b> على أندرويد. لو فتحت هذي الصفحة من داخل واتساب أو تيليجرام: اضغط ⋮ ← <b>فتح في المتصفح</b>. وبعض الصفحات تختلف أسماؤها حسب الجوال — ابحث في الإعدادات (🔍) عن الاسم المكتوب.</p>
+</section>
+</main>
+<footer>هذي الصفحة ما تقرأ ولا ترسل أي شيء — الأزرار تفتح إعدادات جوالك فقط. · <a href="./">فحص الجوال</a></footer>
+
+<script>
+{
+const KEY = "screenfix_done";
+let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const steps = () => [...document.querySelectorAll(document.body.classList.contains("is-ios") ? ".ios .step[data-s]" : ".android .step[data-s]")];
+const upd = () => { const s = steps(), d = s.filter(x => done[x.dataset.s]).length; document.getElementById("prog").style.width = (s.length ? 100 * d / s.length : 0) + "%"; };
+document.querySelectorAll(".step[data-s]").forEach(st => { const c = st.querySelector("input"); if (!c) return; c.checked = !!done[st.dataset.s]; st.classList.toggle("done", c.checked);
+  c.onchange = () => { done[st.dataset.s] = c.checked; st.classList.toggle("done", c.checked); try { localStorage.setItem(KEY, JSON.stringify(done)); } catch {} upd(); }; });
+const setOS = ios => { document.body.classList.toggle("is-ios", ios); document.getElementById("os-a").setAttribute("aria-pressed", !ios); document.getElementById("os-i").setAttribute("aria-pressed", ios); upd(); };
+document.getElementById("os-a").onclick = () => setOS(false); document.getElementById("os-i").onclick = () => setOS(true);
+setOS(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+}
+</script>
+</body>
+</html>
