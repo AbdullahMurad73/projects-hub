@@ -48,6 +48,7 @@ button{font:inherit;cursor:pointer}
     <button class="btn" id="copy">📋 نسخ التقرير</button>
     <button class="btn alt" id="dl">⬇️ تنزيل التقرير</button>
     <button class="btn alt" id="rerun">↻ إعادة الفحص</button>
+    <button class="btn" id="send" style="background:#0f7a3d">📤 إرسال لسجل أجهزتي</button>
   </div>
 </div></header>
 
@@ -80,15 +81,36 @@ footer{max-width:1000px;margin:auto;padding:0 16px 30px;color:var(--mut);font-si
 #toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0b0f0d;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
 </style>
+<style>
+.sendbox{max-width:1000px;margin:0 auto 18px;padding:0 16px}
+.sendbox .in{border:2px solid var(--mint);border-radius:18px;padding:16px 18px}
+.sendbox h2{margin:0 0 6px;font-size:20px}
+.sendbox label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.sendbox input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.sendbox ul{margin:6px 0;padding-inline-start:20px;font-size:14px}
+.sendbox .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sendbox .st{font-size:14px;margin-top:8px}
+</style>
+<section class="sendbox" id="sendbox" hidden><div class="in">
+  <h2>📤 إرسال التقرير لسجل أجهزتي</h2>
+  <p class="note" style="margin:0">يُرسل <b>فقط لما تضغط «إرسال»</b> — إلى جدول Google Sheets الخاص بك. هذا اللي ينرسل:</p>
+  <ul><li>اسم الجهاز اللي تكتبه تحت</li><li>كل بيانات التقرير المعروضة في هذي الصفحة</li><li>عنوان IP العام والمزود والمدينة التقريبية (من خدمة ipwho.is)</li></ul>
+  <label for="dev-label">اسم الجهاز (يساعدك تعرفه في الجدول)</label>
+  <input id="dev-label" placeholder="مثال: جوالي سامسونج / جوال أخوي / آيباد البيت" maxlength="60">
+  <div id="ep-wrap" hidden><label for="ep">رابط سجل الأجهزة (Google Apps Script)</label><input id="ep" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <div class="row2"><button class="btn" id="send-go" style="background:#0f7a3d">✅ إرسال الآن</button><button class="tbtn" id="ep-edit">⚙️ رابط السجل</button><button class="tbtn" id="send-x">إلغاء</button></div>
+  <div class="st" id="send-st"></div>
+</div></section>
 <section style="max-width:1000px;margin:auto;padding:0 16px 24px">
   <div class="manual">
     <h2>🔒 أشياء المتصفح ممنوع يشوفها — وكيف تعرفها بنفسك</h2>
-    <p class="note" style="margin-bottom:10px">أي موقع (حتى هذا) ممنوع يقرأ قائمة تطبيقاتك أو رقمك أو IMEI أو رسائلك — هذي حماية لك. تعرفها من إعدادات جوالك بهذي الخطوات:</p>
+    <p class="note" style="margin-bottom:10px">أي موقع (حتى هذا) ممنوع يقرأ قائمة تطبيقاتك أو رقمك أو IMEI أو <b>عنوان MAC</b> أو رسائلك — هذي حماية لك. تعرفها من إعدادات جوالك بهذي الخطوات:</p>
     <div class="tabs" role="tablist"><button role="tab" data-os="android">أندرويد</button><button role="tab" data-os="ios">آيفون</button></div>
     <div id="manual-android" hidden>
       <ol>
         <li><b>الموديل والإصدار والرقم التسلسلي:</b> الإعدادات ← حول الهاتف (About phone) ← معلومات البرنامج / الحالة.</li>
         <li><b>رقم IMEI:</b> اتصل بـ <code>*#06#</code> — يظهر فوراً بدون اتصال.</li>
+        <li><b>عنوان MAC:</b> الإعدادات ← حول الهاتف ← الحالة/معلومات الجهاز ← <b>عنوان Wi-Fi MAC</b>. ⚠️ أندرويد الحديث يستخدم <b>MAC عشوائي لكل شبكة</b>: الإعدادات ← الاتصالات ← Wi-Fi ← ⚙️ بجانب الشبكة ← نوع عنوان MAC — هناك تشوف العنوان المستخدم مع هذي الشبكة.</li>
         <li><b>كل التطبيقات وحجمها:</b> الإعدادات ← التطبيقات — أو متجر Google Play ← صورتك ← إدارة التطبيقات والجهاز ← إدارة.</li>
         <li><b>التخزين بالتفصيل:</b> الإعدادات ← العناية بالجهاز/البطارية والتخزين ← التخزين.</li>
         <li><b>صحة البطارية:</b> الإعدادات ← البطارية — في سامسونج: تطبيق Samsung Members ← التشخيص ← حالة البطارية.</li>
@@ -99,6 +121,7 @@ footer{max-width:1000px;margin:auto;padding:0 16px 30px;color:var(--mut);font-si
     <div id="manual-ios" hidden>
       <ol>
         <li><b>الموديل والإصدار والرقم التسلسلي و IMEI:</b> الإعدادات ← عام ← حول.</li>
+        <li><b>عنوان MAC:</b> الإعدادات ← عام ← حول ← <b>عنوان Wi-Fi</b>. ⚠️ آيفون يستخدم <b>عنوان خاص لكل شبكة</b>: الإعدادات ← Wi-Fi ← ⓘ بجانب الشبكة ← «عنوان Wi-Fi».</li>
         <li><b>كل التطبيقات وحجمها:</b> الإعدادات ← عام ← تخزين الـ iPhone.</li>
         <li><b>صحة البطارية:</b> الإعدادات ← البطارية ← صحة البطارية والشحن.</li>
         <li><b>الصلاحيات:</b> الإعدادات ← الخصوصية والأمان (الموقع، الكاميرا، الميكروفون…).</li>
@@ -108,7 +131,7 @@ footer{max-width:1000px;margin:auto;padding:0 16px 30px;color:var(--mut);font-si
     </div>
   </div>
 </section>
-<footer>هذي الصفحة تقرأ ما يسمح به متصفحك فقط، وبعض القيم تقريبية (مثل الذاكرة والتخزين). ما يُرسل أي شيء إلا لو ضغطت «IP العام» — وهذا يتصل بخدمة ipwho.is لمعرفة عنوانك ومزودك.</footer>
+<footer>هذي الصفحة تقرأ ما يسمح به متصفحك فقط، وبعض القيم تقريبية (مثل الذاكرة والتخزين). ما يُرسل أي شيء إلا لو ضغطت «IP العام» (يتصل بخدمة ipwho.is) أو «إرسال لسجل أجهزتي» (يرسل التقرير لجدولك في Google Sheets).</footer>
 <div id="toast"></div>
 
 <script>
@@ -271,6 +294,37 @@ function report() {
 $("#copy").onclick = async () => { try { await navigator.clipboard.writeText(report()); toast("📋 تم نسخ التقرير"); } catch { toast("ما قدرت أنسخ — جرب التنزيل"); } };
 $("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([report()], { type: "text/plain;charset=utf-8" })); a.download = "phone-report.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 $("#rerun").onclick = () => { run(); toast("↻ تم إعادة الفحص"); };
+const DEFAULT_ENDPOINT = "";
+const LS_EP = "phonecheck_endpoint", LS_LABEL = "phonecheck_label";
+const lsGet = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+{ const h = new URLSearchParams(location.hash.slice(1)), ep = h.get("log"); if (ep && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ep)) { lsSet(LS_EP, ep); history.replaceState(null, "", location.pathname); toast("✅ تم ربط سجل الأجهزة"); } }
+const endpoint = () => lsGet(LS_EP) || DEFAULT_ENDPOINT;
+const pick = (sec, k) => (R[sec] || []).find(x => x[0] === k)?.[1] || "";
+$("#send").onclick = () => { const b = $("#sendbox"); b.hidden = false; $("#dev-label").value = lsGet(LS_LABEL); $("#ep").value = endpoint(); $("#ep-wrap").hidden = !!endpoint(); $("#send-st").textContent = endpoint() ? "" : "⚠️ ما فيه رابط سجل بعد — الصقه في الخانة (الخطوات في مركز المشاريع ← روابطي وأدواتي ← سجل الأجهزة)."; b.scrollIntoView({ behavior: "smooth", block: "center" }); };
+$("#send-x").onclick = () => { $("#sendbox").hidden = true; };
+$("#ep-edit").onclick = () => { $("#ep-wrap").hidden = !$("#ep-wrap").hidden; $("#ep").value = endpoint(); };
+$("#send-go").onclick = async () => {
+  const st = $("#send-st"), ep = ($("#ep").value || endpoint()).trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ep)) { $("#ep-wrap").hidden = false; st.textContent = "❌ رابط السجل لازم يكون بالشكل: https://script.google.com/macros/s/…/exec"; return; }
+  lsSet(LS_EP, ep); const label = $("#dev-label").value.trim().slice(0, 60); lsSet(LS_LABEL, label);
+  const btn = $("#send-go"); btn.disabled = true; st.textContent = "⏳ أجيب IP وأرسل…";
+  let ip = {}; try { const r = await fetch("https://ipwho.is/"); const j = await r.json(); ip = { ip: j.ip, isp: j.connection?.isp || j.connection?.org || "", city: [j.country, j.region, j.city].filter(Boolean).join(" / ") }; } catch {}
+  const payload = {
+    v: 1, sentAt: new Date().toISOString(), label,
+    model: $("#model").textContent, brand: pick("device", "الشركة (تقدير)"), modelNo: pick("device", "رقم الموديل"),
+    os: pick("device", "نظام التشغيل"), osVersion: pick("device", "إصدار النظام"), browser: pick("browser", "المتصفح"),
+    screen: pick("screen", "الدقة الفعلية (بكسل)"), refresh: pick("screen", "معدل التحديث (تقريبي)"),
+    battery: pick("battery", "النسبة"), charging: pick("battery", "يشحن الآن"),
+    network: pick("network", "نوع الاتصال") || pick("network", "جودة الاتصال"), ram: pick("storage", "الذاكرة RAM (تقريبي)"), cores: pick("storage", "أنوية المعالج"),
+    gpu: pick("hw", "معالج الرسوميات (GPU)"), timezone: pick("browser", "المنطقة الزمنية"), language: pick("browser", "اللغة"),
+    ip: ip.ip || "", isp: ip.isp || "", location: ip.city || "", report: report()
+  };
+  try { await fetch(ep, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    st.textContent = "✅ انرسل — افتح جدولك في Google Sheets وتلقاه في آخر صف."; toast("✅ تم الإرسال"); }
+  catch { st.textContent = "❌ ما قدرت أرسل — تأكد من الإنترنت ومن رابط السجل."; }
+  btn.disabled = false;
+};
 run();
 }
 </script>
