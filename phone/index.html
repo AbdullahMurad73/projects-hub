@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فحص جوالي</title>
+<meta name="description" content="صفحة تفحص جوالك من المتصفح: الموديل، النظام، الشاشة، البطارية، الشبكة، التخزين، المستشعرات، والصلاحيات — وكل شيء يُحسب داخل جهازك.">
+<meta name="theme-color" content="#0b0f0d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f0d);--ink:light-dark(#0b0f0d,#f2f5f3);--mut:light-dark(#5b6560,#9aa6a0);--line:light-dark(#e6ebe8,#1f2723);--card:light-dark(#f6f8f7,#121815);--mint:#b8f5d0;--mintink:#0b3d22;--ok:light-dark(#0f7a3d,#7ff0ad);--no:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.num,.en{font-family:"Space Grotesk","IBM Plex Sans Arabic",sans-serif;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--mint);color:var(--mintink);padding:calc(22px + env(safe-area-inset-top)) 18px 22px}
+.hero .in{max-width:1000px;margin:auto;display:grid;gap:14px}
+.hero h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.08}
+.hero .model{font-size:clamp(22px,6vw,34px);font-weight:700;line-height:1.15}
+.hero p{margin:0;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:#ffffffb3;border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;line-height:1.2}
+.kpi span{font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:#0b0f0d;color:#fff;font-weight:600}
+.btn.alt{background:#ffffffcc;color:#0b0f0d}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero"><div class="in">
+  <h1>فحص جوالي</h1>
+  <div class="model" id="model">جاري الفحص…</div>
+  <p id="sub">كل شيء يُقرأ ويُحسب داخل جهازك — ما يُرسل أي شيء لأي مكان.</p>
+  <div class="kpis">
+    <div class="kpi"><b class="num" id="k-bat">—</b><span>البطارية</span></div>
+    <div class="kpi"><b class="num" id="k-scr">—</b><span>دقة الشاشة الفعلية</span></div>
+    <div class="kpi"><b class="num" id="k-cpu">—</b><span>أنوية المعالج</span></div>
+    <div class="kpi"><b class="num" id="k-net">—</b><span>الشبكة</span></div>
+  </div>
+  <div class="acts">
+    <button class="btn" id="copy">📋 نسخ التقرير</button>
+    <button class="btn alt" id="dl">⬇️ تنزيل التقرير</button>
+    <button class="btn alt" id="rerun">↻ إعادة الفحص</button>
+  </div>
+</div></header>
+
+<style>
+main{max-width:1000px;margin:auto;padding:18px 16px 40px;display:grid;gap:18px}
+.sec h2{font-size:20px;margin:6px 0 8px;display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .k{color:var(--mut);font-size:14.5px;flex:0 0 auto;max-width:48%}
+.row .v{text-align:end;font-weight:600;overflow-wrap:anywhere}
+.yes{color:var(--ok)}.no{color:var(--no)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.tests{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px}
+.tbtn:focus-visible,.btn:focus-visible{outline:3px solid #0f7a3d;outline-offset:2px}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="main"></main>
+
+<style>
+.manual{background:var(--card);border-radius:18px;padding:16px 18px}
+.manual h2{margin-top:0}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.manual ol{margin:0;padding-inline-start:20px}
+.manual li{margin:7px 0}
+.manual code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:isolate}
+footer{max-width:1000px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:13px}
+#toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0b0f0d;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+</style>
+<section style="max-width:1000px;margin:auto;padding:0 16px 24px">
+  <div class="manual">
+    <h2>🔒 أشياء المتصفح ممنوع يشوفها — وكيف تعرفها بنفسك</h2>
+    <p class="note" style="margin-bottom:10px">أي موقع (حتى هذا) ممنوع يقرأ قائمة تطبيقاتك أو رقمك أو IMEI أو رسائلك — هذي حماية لك. تعرفها من إعدادات جوالك بهذي الخطوات:</p>
+    <div class="tabs" role="tablist"><button role="tab" data-os="android">أندرويد</button><button role="tab" data-os="ios">آيفون</button></div>
+    <div id="manual-android" hidden>
+      <ol>
+        <li><b>الموديل والإصدار والرقم التسلسلي:</b> الإعدادات ← حول الهاتف (About phone) ← معلومات البرنامج / الحالة.</li>
+        <li><b>رقم IMEI:</b> اتصل بـ <code>*#06#</code> — يظهر فوراً بدون اتصال.</li>
+        <li><b>كل التطبيقات وحجمها:</b> الإعدادات ← التطبيقات — أو متجر Google Play ← صورتك ← إدارة التطبيقات والجهاز ← إدارة.</li>
+        <li><b>التخزين بالتفصيل:</b> الإعدادات ← العناية بالجهاز/البطارية والتخزين ← التخزين.</li>
+        <li><b>صحة البطارية:</b> الإعدادات ← البطارية — في سامسونج: تطبيق Samsung Members ← التشخيص ← حالة البطارية.</li>
+        <li><b>الصلاحيات:</b> الإعدادات ← الأمان والخصوصية ← مدير الأذونات — شوف مين يوصل للكاميرا والموقع والمايك.</li>
+        <li><b>للمحترفين — قائمة كل الحزم بالكمبيوتر:</b> فعّل خيارات المطور وتصحيح USB ثم <code>adb shell pm list packages -3</code></li>
+      </ol>
+    </div>
+    <div id="manual-ios" hidden>
+      <ol>
+        <li><b>الموديل والإصدار والرقم التسلسلي و IMEI:</b> الإعدادات ← عام ← حول.</li>
+        <li><b>كل التطبيقات وحجمها:</b> الإعدادات ← عام ← تخزين الـ iPhone.</li>
+        <li><b>صحة البطارية:</b> الإعدادات ← البطارية ← صحة البطارية والشحن.</li>
+        <li><b>الصلاحيات:</b> الإعدادات ← الخصوصية والأمان (الموقع، الكاميرا، الميكروفون…).</li>
+        <li><b>الضمان:</b> الإعدادات ← عام ← حول ← التغطية، أو موقع Apple: <span class="en">checkcoverage.apple.com</span></li>
+        <li><b>وقت الاستخدام لكل تطبيق:</b> الإعدادات ← مدة استخدام الجهاز.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<footer>هذي الصفحة تقرأ ما يسمح به متصفحك فقط، وبعض القيم تقريبية (مثل الذاكرة والتخزين). ما يُرسل أي شيء إلا لو ضغطت «IP العام» — وهذا يتصل بخدمة ipwho.is لمعرفة عنوانك ومزودك.</footer>
+<div id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R = {}; // report: section -> [[k,v]]
+const yes = b => b ? "✅ نعم" : "❌ لا";
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2000); };
+const SECS = [
+  ["device", "📱 الجهاز والنظام"], ["screen", "🖥️ الشاشة"], ["battery", "🔋 البطارية"], ["network", "📶 الشبكة"],
+  ["storage", "💾 التخزين والذاكرة"], ["browser", "🌐 المتصفح واللغة"], ["hw", "🧩 القطع والإمكانات"], ["perm", "🔐 الصلاحيات الممنوحة لهذا المتصفح"], ["live", "🧪 اختبارات مباشرة"]
+];
+function renderShell() {
+  $("#main").innerHTML = SECS.map(([id, t]) => `<section class="sec"><h2>${t}</h2><div class="grid" id="s-${id}"></div>${id === "live" ? `<div class="tests">
+    <button class="tbtn" data-t="geo">📍 الموقع الحالي</button><button class="tbtn" data-t="motion">🧭 مستشعرات الحركة</button>
+    <button class="tbtn" data-t="cams">📷 أسماء الكاميرات والمايك</button><button class="tbtn" data-t="ip">🌍 IP العام والمزود</button>
+    <button class="tbtn" data-t="vib">📳 اختبار الاهتزاز</button><button class="tbtn" data-t="speed">⚡ سرعة الجهاز</button></div>
+    <p class="note">كل اختبار يطلب إذنك أولاً — ما يشتغل إلا لما تضغطه.</p>` : ""}</section>`).join("");
+}
+function put(sec, k, v, cls = "") {
+  if (v === undefined || v === null || v === "") v = "غير متاح";
+  (R[sec] = R[sec] || []).push([k, String(v).replace(/<[^>]+>/g, "")]);
+  const el = $("#s-" + sec); if (!el) return;
+  el.insertAdjacentHTML("beforeend", `<div class="row"><span class="k">${esc(k)}</span><span class="v ${cls}">${esc(v)}</span></div>`);
+}
+const mb = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : (n / 1048576).toFixed(0) + " MB";
+
+async function run() {
+  for (const k in R) delete R[k]; renderShell(); bindTests();
+  const ua = navigator.userAgent, uad = navigator.userAgentData;
+  let hi = {};
+  try { if (uad?.getHighEntropyValues) hi = await uad.getHighEntropyValues(["model", "platformVersion", "architecture", "bitness", "fullVersionList", "formFactors"]); } catch {}
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const os = isIOS ? "iOS / iPadOS" : isAndroid ? "Android" : (uad?.platform || navigator.platform || "غير معروف");
+  let osVer = hi.platformVersion || "";
+  if (!osVer) { const m = ua.match(/Android\s([\d.]+)/) || ua.match(/OS (\d+[_\d]*) like Mac/); if (m) osVer = m[1].replace(/_/g, "."); }
+  if (isAndroid && hi.platformVersion) osVer = hi.platformVersion.split(".")[0] === "0" ? hi.platformVersion : hi.platformVersion;
+  let model = hi.model || ""; if (!model && isAndroid) { const m = ua.match(/Android [\d.]+; ([^;)]+)(?:Build|\))/); if (m && !/^K$/.test(m[1].trim())) model = m[1].trim(); }
+  if (!model && isIOS) model = /iPad/.test(ua) ? "iPad" : "iPhone";
+  const brand = guessBrand(model);
+  $("#model").textContent = [brand, model || (isIOS ? "iPhone" : "جهازك")].filter(Boolean).join(" ") + (osVer ? ` · ${os} ${osVer}` : ` · ${os}`);
+  if (isIOS) $("#sub").textContent = "آيفون يخفي رقم الموديل الدقيق عن المواقع — تجده في: الإعدادات ← عام ← حول. وكل شيء يُحسب داخل جهازك.";
+
+  // device
+  put("device", "الشركة (تقدير)", brand || (isIOS ? "Apple" : "غير معروف"));
+  put("device", "رقم الموديل", model || (isIOS ? "مخفي في آيفون — الإعدادات ← عام ← حول" : "مخفي"));
+  put("device", "نظام التشغيل", os); put("device", "إصدار النظام", osVer || "غير متاح");
+  put("device", "معمارية المعالج", [hi.architecture, hi.bitness ? hi.bitness + "-bit" : ""].filter(Boolean).join(" ") || "غير متاح");
+  put("device", "نوع الجهاز", hi.formFactors?.length ? hi.formFactors.join("، ") : (/Mobi|iPhone/.test(ua) ? "جوال" : /iPad|Tablet/.test(ua) ? "تابلت" : "كمبيوتر/غير معروف"));
+  put("device", "نقاط اللمس المتزامنة", navigator.maxTouchPoints ?? "غير متاح");
+  put("device", "User-Agent", ua);
+
+  // screen
+  const dpr = devicePixelRatio || 1, sw = screen.width, sh = screen.height, pw = Math.round(sw * dpr), ph = Math.round(sh * dpr);
+  $("#k-scr").textContent = `${Math.max(pw, ph)}×${Math.min(pw, ph)}`;
+  put("screen", "الدقة الفعلية (بكسل)", `${Math.max(pw, ph)} × ${Math.min(pw, ph)}`);
+  put("screen", "الدقة المنطقية (CSS)", `${sw} × ${sh}`);
+  put("screen", "كثافة البكسل (DPR)", dpr);
+  put("screen", "المساحة المتاحة للصفحة", `${innerWidth} × ${innerHeight}`);
+  put("screen", "عمق الألوان", screen.colorDepth + " bit");
+  put("screen", "الاتجاه", screen.orientation?.type?.startsWith("portrait") ? "عمودي" : screen.orientation ? "أفقي" : "غير متاح");
+  put("screen", "دعم HDR", yes(matchMedia("(dynamic-range: high)").matches), matchMedia("(dynamic-range: high)").matches ? "yes" : "");
+  put("screen", "نطاق ألوان واسع (P3)", yes(matchMedia("(color-gamut: p3)").matches));
+  put("screen", "الوضع الليلي مفعل", yes(matchMedia("(prefers-color-scheme: dark)").matches));
+  put("screen", "تقليل الحركة مفعل", yes(matchMedia("(prefers-reduced-motion: reduce)").matches));
+  measureHz().then(hz => put("screen", "معدل التحديث (تقريبي)", hz ? `${hz} Hz` : "غير متاح"));
+
+  // battery
+  try {
+    if (navigator.getBattery) {
+      const b = await navigator.getBattery(); const lvl = Math.round(b.level * 100);
+      $("#k-bat").textContent = lvl + "%" + (b.charging ? " ⚡" : "");
+      put("battery", "النسبة", lvl + "%"); put("battery", "يشحن الآن", yes(b.charging), b.charging ? "yes" : "");
+      if (b.charging && isFinite(b.chargingTime) && b.chargingTime > 0) put("battery", "وقت الامتلاء (تقديري)", Math.round(b.chargingTime / 60) + " دقيقة");
+      if (!b.charging && isFinite(b.dischargingTime) && b.dischargingTime > 0) put("battery", "الوقت المتبقي (تقديري)", (b.dischargingTime / 3600).toFixed(1) + " ساعة");
+      put("battery", "صحة البطارية", "ما تظهر للمواقع — شوف الخطوات تحت");
+    } else { $("#k-bat").textContent = "مخفي"; put("battery", "البطارية", isIOS ? "آيفون ما يشارك البطارية مع المواقع — الإعدادات ← البطارية" : "متصفحك ما يشاركها"); }
+  } catch { put("battery", "البطارية", "غير متاح"); }
+
+  // network
+  const c = navigator.connection;
+  const netType = c ? ({ wifi: "Wi-Fi", cellular: "بيانات الجوال", ethernet: "سلكي", none: "لا يوجد" }[c.type] || c.type || "") : "";
+  $("#k-net").textContent = navigator.onLine ? (c?.effectiveType ? c.effectiveType.toUpperCase() : "متصل") : "غير متصل";
+  put("network", "متصل بالإنترنت", yes(navigator.onLine), navigator.onLine ? "yes" : "no");
+  if (netType) put("network", "نوع الاتصال", netType);
+  put("network", "جودة الاتصال", c?.effectiveType ? c.effectiveType.toUpperCase() : "غير متاح");
+  put("network", "السرعة التقديرية", c?.downlink ? c.downlink + " Mbps" : "غير متاح");
+  put("network", "زمن الاستجابة (RTT)", c?.rtt != null ? c.rtt + " ms" : "غير متاح");
+  put("network", "وضع توفير البيانات", c ? yes(c.saveData) : "غير متاح");
+
+  // storage & memory
+  $("#k-cpu").textContent = navigator.hardwareConcurrency || "—";
+  put("storage", "الذاكرة RAM (تقريبي)", navigator.deviceMemory ? `≈ ${navigator.deviceMemory} GB أو أكثر` : (isIOS ? "مخفية في آيفون" : "غير متاح"));
+  put("storage", "أنوية المعالج", navigator.hardwareConcurrency || "غير متاح");
+  try { const e = await navigator.storage?.estimate?.(); if (e) { put("storage", "مساحة متاحة للمتصفح (تقريبي)", mb(e.quota)); put("storage", "مستخدم من المتصفح", mb(e.usage)); } } catch {}
+  put("storage", "المساحة الكاملة للجوال", "ما تظهر للمواقع — شوف الخطوات تحت");
+
+  // browser
+  const brands = (hi.fullVersionList || uad?.brands || []).filter(x => !/Not.?A.?Brand|Chromium/i.test(x.brand)).map(x => `${x.brand} ${x.version}`).join("، ");
+  put("browser", "المتصفح", brands || browserFromUA(ua));
+  put("browser", "اللغة", navigator.language); put("browser", "اللغات", (navigator.languages || []).join("، "));
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; put("browser", "المنطقة الزمنية", tz);
+  put("browser", "الوقت الحالي", new Date().toLocaleString("ar"));
+  put("browser", "الكوكيز مفعلة", yes(navigator.cookieEnabled));
+  put("browser", "مفتوح كتطبيق (مثبت)", yes(matchMedia("(display-mode: standalone)").matches || navigator.standalone === true));
+
+  // hw capabilities
+  const gl = gpu(); put("hw", "معالج الرسوميات (GPU)", gl.r || "غير متاح"); if (gl.v) put("hw", "مصنّع الرسوميات", gl.v);
+  let bio = false; try { bio = await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.(); } catch {}
+  put("hw", "بصمة/وجه للدخول (WebAuthn)", yes(bio), bio ? "yes" : "");
+  try { const d = await navigator.mediaDevices?.enumerateDevices?.(); if (d) { put("hw", "عدد الكاميرات", d.filter(x => x.kind === "videoinput").length || "يتطلب إذن"); put("hw", "عدد الميكروفونات", d.filter(x => x.kind === "audioinput").length || "يتطلب إذن"); } } catch {}
+  put("hw", "NFC (من المتصفح)", yes("NDEFReader" in window)); put("hw", "Bluetooth (من المتصفح)", yes(!!navigator.bluetooth));
+  put("hw", "الاهتزاز", yes(!!navigator.vibrate)); put("hw", "GPS / الموقع", yes(!!navigator.geolocation));
+  put("hw", "مستشعر الحركة", yes("DeviceMotionEvent" in window)); put("hw", "مستشعر الاتجاه (بوصلة)", yes("DeviceOrientationEvent" in window));
+  put("hw", "WebGPU", yes(!!navigator.gpu)); put("hw", "الواقع الافتراضي/المعزز (WebXR)", yes(!!navigator.xr));
+  put("hw", "المشاركة (Share)", yes(!!navigator.share));
+  const voices = speechSynthesis?.getVoices?.() || []; put("hw", "أصوات النطق المثبتة", voices.length || "تظهر بعد لحظة");
+
+  // permissions
+  for (const [n, l] of [["camera", "الكاميرا"], ["microphone", "الميكروفون"], ["geolocation", "الموقع"], ["notifications", "الإشعارات"], ["clipboard-read", "قراءة الحافظة"]]) {
+    try { const s = await navigator.permissions.query({ name: n }); put("perm", l, { granted: "✅ مسموح", denied: "⛔ مرفوض", prompt: "❔ يسأل عند الطلب" }[s.state] || s.state); }
+    catch { put("perm", l, "غير متاح للفحص"); }
+  }
+  showManual(isIOS ? "ios" : "android");
+}
+function guessBrand(m) {
+  if (!m) return "";
+  const t = [[/^SM-|Galaxy/i, "Samsung"], [/^Pixel/i, "Google"], [/^(M2|2\d{3}|Redmi|POCO|Mi )/i, "Xiaomi"], [/^(CPH|OPPO)/i, "OPPO"], [/^(V2|vivo)/i, "vivo"], [/^(RMX|realme)/i, "realme"], [/^(KB|LE|NE|CPH2[45]|OnePlus)/i, "OnePlus"], [/^(ELS|NOH|ANA|LIO|VOG|HUAWEI|NOP|BRA|ALN)/i, "Huawei"], [/^(Infinix|X6)/i, "Infinix"], [/^(TECNO|K[ABCI]\d)/i, "TECNO"], [/^(moto|XT)/i, "Motorola"], [/^(Nokia|TA-)/i, "Nokia"], [/^(HONOR|PGT|ANY|FNE)/i, "Honor"]];
+  for (const [re, b] of t) if (re.test(m)) return b; return "";
+}
+function browserFromUA(ua) { const m = ua.match(/(SamsungBrowser|EdgA?|OPR|Firefox|FxiOS|CriOS|Chrome|Version)\/([\d.]+)/); if (!m) return "غير معروف"; const n = { SamsungBrowser: "Samsung Internet", Edg: "Edge", EdgA: "Edge", OPR: "Opera", FxiOS: "Firefox", CriOS: "Chrome", Version: /Safari/.test(ua) ? "Safari" : "Browser" }[m[1]] || m[1]; return `${n} ${m[2]}`; }
+function gpu() { try { const c = document.createElement("canvas"), g = c.getContext("webgl") || c.getContext("experimental-webgl"); if (!g) return {}; const e = g.getExtension("WEBGL_debug_renderer_info"); return e ? { r: g.getParameter(e.UNMASKED_RENDERER_WEBGL), v: g.getParameter(e.UNMASKED_VENDOR_WEBGL) } : { r: g.getParameter(g.RENDERER) }; } catch { return {}; } }
+function measureHz() { return new Promise(res => { let n = 0, t0; const f = t => { if (!t0) t0 = t; n++; if (t - t0 < 1000) requestAnimationFrame(f); else { const hz = Math.round(n * 1000 / (t - t0)); res([30, 60, 90, 120, 144, 165, 240].reduce((a, b) => Math.abs(b - hz) < Math.abs(a - hz) ? b : a)); } }; requestAnimationFrame(f); setTimeout(() => res(0), 2500); }); }
+function showManual(os) { document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.os === os)); $("#manual-android").hidden = os !== "android"; $("#manual-ios").hidden = os !== "ios"; }
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showManual(b.dataset.os));
+
+function bindTests() {
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => TESTS[b.dataset.t](b));
+}
+const TESTS = {
+  geo(b) { if (!navigator.geolocation) return put("live", "الموقع", "غير مدعوم"); b.disabled = true; navigator.geolocation.getCurrentPosition(p => { put("live", "الإحداثيات", `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`); put("live", "دقة الموقع", Math.round(p.coords.accuracy) + " متر"); if (p.coords.altitude != null) put("live", "الارتفاع", Math.round(p.coords.altitude) + " م"); b.disabled = false; }, e => { put("live", "الموقع", "رُفض أو تعذر: " + e.message); b.disabled = false; }, { enableHighAccuracy: true, timeout: 15000 }); },
+  async motion(b) {
+    try { if (typeof DeviceMotionEvent?.requestPermission === "function") { const s = await DeviceMotionEvent.requestPermission(); if (s !== "granted") return put("live", "مستشعر الحركة", "رُفض الإذن"); } } catch {}
+    let got = false; const h = e => { got = true; removeEventListener("devicemotion", h); const a = e.accelerationIncludingGravity || {}; put("live", "التسارع x / y / z", [a.x, a.y, a.z].map(v => v == null ? "—" : v.toFixed(2)).join(" / ")); if (e.interval) put("live", "تردد المستشعر", Math.round(1000 / e.interval) + " Hz"); };
+    addEventListener("devicemotion", h); const o = e => { removeEventListener("deviceorientation", o); if (e.alpha != null) put("live", "الاتجاه (بوصلة)", Math.round(e.alpha) + "°"); }; addEventListener("deviceorientation", o);
+    setTimeout(() => { if (!got) { removeEventListener("devicemotion", h); put("live", "مستشعر الحركة", "ما وصلت قراءات — حرّك الجوال وجرب مرة ثانية"); } }, 3000);
+  },
+  async cams(b) { try { const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); s.getTracks().forEach(t => t.stop()); const d = await navigator.mediaDevices.enumerateDevices(); d.filter(x => x.kind !== "audiooutput").forEach(x => put("live", x.kind === "videoinput" ? "📷 كاميرا" : "🎙️ ميكروفون", x.label || "بدون اسم")); } catch (e) { put("live", "الكاميرا والمايك", "رُفض الإذن أو غير متاح"); } },
+  async ip(b) { b.disabled = true; try { const r = await fetch("https://ipwho.is/"); const j = await r.json(); put("live", "IP العام", j.ip); put("live", "مزود الخدمة", j.connection?.isp || j.connection?.org); put("live", "الدولة / المدينة (تقريبي)", [j.country, j.city].filter(Boolean).join(" / ")); } catch { put("live", "IP العام", "تعذر الاتصال بالخدمة"); } b.disabled = false; },
+  vib() { if (navigator.vibrate) { navigator.vibrate([150, 80, 150]); toast("📳 لو حسيت باهتزاز = يشتغل"); } else put("live", "الاهتزاز", "غير مدعوم في هذا المتصفح"); },
+  speed(b) { b.disabled = true; setTimeout(() => { const t0 = performance.now(); let x = 0; for (let i = 0; i < 3e7; i++) x += Math.sqrt(i); const ms = performance.now() - t0; const score = Math.round(3e7 / ms / 1000); put("live", "نتيجة سرعة المعالج", `${score} نقطة (${Math.round(ms)} ms)` + (x < 0 ? "" : "")); put("live", "تقييم", score > 400 ? "🚀 سريع جداً" : score > 200 ? "✅ سريع" : score > 100 ? "👌 متوسط" : "🐢 بطيء"); b.disabled = false; }, 50); }
+};
+function report() {
+  let t = `تقرير فحص الجوال — ${new Date().toLocaleString("ar")}\n${$("#model").textContent}\n`;
+  for (const [id, title] of SECS) if (R[id]?.length) t += `\n${title}\n` + R[id].map(([k, v]) => `- ${k}: ${v}`).join("\n") + "\n";
+  return t;
+}
+$("#copy").onclick = async () => { try { await navigator.clipboard.writeText(report()); toast("📋 تم نسخ التقرير"); } catch { toast("ما قدرت أنسخ — جرب التنزيل"); } };
+$("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([report()], { type: "text/plain;charset=utf-8" })); a.download = "phone-report.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+$("#rerun").onclick = () => { run(); toast("↻ تم إعادة الفحص"); };
+run();
+}
+</script>
+</body>
+</html>
